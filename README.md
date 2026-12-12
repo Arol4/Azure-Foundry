@@ -15,13 +15,17 @@ az login
 
 La commande `az login` nécessite Azure CLI. Les scripts utilisent `DefaultAzureCredential` pour s’authentifier. En local, cette classe peut utiliser le compte connecté à Azure CLI. Ce compte doit avoir accès à la ressource Azure et aux déploiements utilisés.
 
-Pour l’analyse d’images et les quatre exemples d’outils, renseignez l’URL de base de votre ressource dans un fichier `.env` à la racine. Remplacez la valeur d’exemple par votre URL Azure OpenAI v1.
+Dans un fichier `.env` à la racine du projet, renseignez l’URL de base Azure OpenAI v1 de la ressource qui héberge chaque déploiement. Vous pouvez renseigner uniquement la variable de l’exemple que vous lancez.
 
 ```dotenv
-RESOURCE_ENDPOINT_2652=https://<nom-de-ressource>.services.ai.azure.com/openai/v1/
+# Analyse d’images et outils de l’API Responses
+RESOURCE_ENDPOINT_2652=https://<ressource-analyse-et-outils>.services.ai.azure.com/openai/v1/
+
+# Génération d’images
+RESOURCE_ENDPOINT_6817=https://<ressource-generation>.services.ai.azure.com/openai/v1/
 ```
 
-Ces six scripts ciblent le déploiement `gpt-4.1-mini`. Si votre déploiement porte un autre nom, modifiez `deployment_name` dans le script à lancer. Il doit prendre en charge la fonctionnalité choisie.
+Les scripts d’analyse et d’outils ciblent le déploiement `gpt-4.1-mini`. Le script de génération cible `gpt-image-1.5`. Si votre déploiement porte un autre nom, modifiez `deployment_name` dans le script à lancer. Il doit prendre en charge la fonctionnalité choisie.
 
 ## Analyser des images
 
@@ -43,13 +47,15 @@ python '.\Images Analysis\online_image_client.py'
 
 ## Générer une image
 
-Dans [generate_image.py](Images%20Generation/generate_image.py), renseignez directement votre URL Azure OpenAI v1 dans `endpoint` et le nom de votre déploiement d’images dans `deployment_name` (valeur fournie `gpt-image-1.5`). Modifiez `prompt` pour choisir le sujet.
+La consigne par défaut génère une image de 1024 × 1024 pixels représentant un ourson polaire. Pour changer de sujet, modifiez l’argument `prompt` dans [generate_image.py](Images%20Generation/generate_image.py).
 
 ```powershell
-python '.\Images Generation\generate_image.py'
+Push-Location '.\Images Generation'
+python .\generate_image.py
+Pop-Location
 ```
 
-Avec la consigne fournie, le script génère un ourson polaire de 1024 × 1024 pixels. Il écrit `output.png` dans le dossier courant et remplace le fichier s’il existe déjà.
+Le script crée le dossier `Output` dans le répertoire courant. Avec les commandes ci-dessus, il écrit `Images Generation/Output/Bear.png` et remplace ce fichier s’il existe déjà.
 
 ## Utiliser les outils de l’API Responses
 
