@@ -5,7 +5,7 @@ from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 
 load_dotenv()
 
-resource_endpoint = os.getenv("RESOURCE_ENDPOINT_6817")
+resource_endpoint = os.getenv("RESOURCE_ENDPOINT")
 deployment_name = "gpt-image-1.5"
 token_provider = get_bearer_token_provider(DefaultAzureCredential(), "https://ai.azure.com/.default")
 

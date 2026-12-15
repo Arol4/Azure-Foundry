@@ -10,7 +10,7 @@ def get_time():
 def main():
     load_dotenv()
 
-    resource_endpoint = os.getenv("RESOURCE_ENDPOINT_2652")
+    resource_endpoint = os.getenv("RESOURCE_ENDPOINT")
     deployment_name = "gpt-4.1-mini"
     token_provider = get_bearer_token_provider(DefaultAzureCredential(), "https://ai.azure.com/.default")
 
@@ -28,7 +28,7 @@ def main():
 
     # Initialize messages with a system prompt
     messages = [
-        {"role": "developer", "content": "You are an AI assistant that provides information."},
+        {"role": "system", "content": "You are an AI assistant that provides information."},
     ]
 
     # Loop until the user types 'quit'
@@ -68,6 +68,7 @@ def main():
                     input=messages,
                     tools=function_tools
                 )
+                messages += response.output
 
         print(response.output_text)
 

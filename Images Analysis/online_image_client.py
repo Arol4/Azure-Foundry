@@ -5,7 +5,7 @@ import os
 
 load_dotenv()
 
-resource_endpoint = os.getenv("RESOURCE_ENDPOINT_2652")
+resource_endpoint = os.getenv("RESOURCE_ENDPOINT")
 deployment_name = "gpt-4.1-mini"
 token_provider = get_bearer_token_provider(DefaultAzureCredential(), "https://ai.azure.com/.default")
 

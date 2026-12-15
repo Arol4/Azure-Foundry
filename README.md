@@ -1,10 +1,10 @@
 # Exemples Python pour Azure AI Foundry
 
-Ce projet rassemble sept scripts indépendants pour analyser des images, générer un PNG et utiliser quatre outils de l’API Responses avec le SDK Python OpenAI sur Azure. Chaque exemple se lance depuis un terminal.
+Ce dépôt propose sept exemples indépendants avec le SDK Python OpenAI sur Azure. Deux scripts analysent des images, un génère un fichier PNG et quatre illustrent les outils de l’API Responses.
 
 ## Installation et connexion à Azure
 
-Les commandes suivantes s’exécutent dans PowerShell, à la racine du projet. Le fichier `requirements.txt` fixe les versions des dépendances pour l’environnement utilisé par le projet (Python 3.15).
+Le fichier `requirements.txt` fixe les versions des dépendances pour Python 3.15. Pour vous connecter en local avec `az login`, installez Azure CLI. Lancez les commandes suivantes dans PowerShell à la racine du projet.
 
 ```powershell
 py -3.15 -m venv .venv
@@ -13,23 +13,28 @@ python -m pip install -r requirements.txt
 az login
 ```
 
-La commande `az login` nécessite Azure CLI. Les scripts utilisent `DefaultAzureCredential` pour s’authentifier. En local, cette classe peut utiliser le compte connecté à Azure CLI. Ce compte doit avoir accès à la ressource Azure et aux déploiements utilisés.
+Les scripts s’authentifient avec `DefaultAzureCredential`, qui peut utiliser le compte connecté via `az login`. Ce compte doit avoir accès à la ressource Azure et au déploiement de l’exemple choisi.
 
-Dans un fichier `.env` à la racine du projet, renseignez l’URL de base Azure OpenAI v1 de la ressource qui héberge chaque déploiement. Vous pouvez renseigner uniquement la variable de l’exemple que vous lancez.
+## Configurer la ressource Azure
+
+Les sept scripts lisent la même variable, `RESOURCE_ENDPOINT`. Créez un fichier `.env` à la racine du projet et indiquez l’URL de base Azure OpenAI v1 de votre ressource. Remplacez `<nom-ressource>` par son nom et conservez le suffixe `/openai/v1/`.
 
 ```dotenv
-# Analyse d’images et outils de l’API Responses
-RESOURCE_ENDPOINT_2652=https://<ressource-analyse-et-outils>.services.ai.azure.com/openai/v1/
-
-# Génération d’images
-RESOURCE_ENDPOINT_6817=https://<ressource-generation>.services.ai.azure.com/openai/v1/
+RESOURCE_ENDPOINT=https://<nom-ressource>.services.ai.azure.com/openai/v1/
 ```
 
-Les scripts d’analyse et d’outils ciblent le déploiement `gpt-4.1-mini`. Le script de génération cible `gpt-image-1.5`. Si votre déploiement porte un autre nom, modifiez `deployment_name` dans le script à lancer. Il doit prendre en charge la fonctionnalité choisie.
+| Exemples | Nom du déploiement par défaut |
+| --- | --- |
+| Analyse d’images et outils de l’API Responses | `gpt-4.1-mini` |
+| Génération d’images | `gpt-image-1.5` |
+
+Si vous utilisez plusieurs ressources, faites pointer `RESOURCE_ENDPOINT` vers celle qui héberge le déploiement voulu. Si son nom diffère de celui du tableau, modifiez `deployment_name` dans le script concerné. Le modèle déployé doit prendre en charge la fonctionnalité choisie.
 
 ## Analyser des images
 
-Pour interroger une image locale, lancez le script depuis son dossier afin qu’il trouve les fichiers fournis.
+### Image locale
+
+Le script lit le fichier dans le sous-dossier `Images/` et envoie l’image à Azure avec votre question. Lancez ce bloc depuis la racine du projet.
 
 ```powershell
 Push-Location '.\Images Analysis'
@@ -39,7 +44,9 @@ Pop-Location
 
 À la première invite, saisissez `tiger.jpg` ou `yugi.jpg`, puis posez une question, par exemple « Que fait le tigre sur cette photo ? ». Sur un système sensible à la casse, adaptez le chemin `./images/` dans le script pour qu’il corresponde au dossier `Images/`.
 
-Pour obtenir une description en trois points de l’image en ligne, lancez la commande suivante depuis la racine. Vous pouvez changer l’URL dans la variable `image_url`.
+### Image en ligne
+
+Pour obtenir une description en trois points, lancez la commande suivante depuis la racine. Pour analyser une autre image, modifiez `image_url` dans le script.
 
 ```powershell
 python '.\Images Analysis\online_image_client.py'
@@ -55,21 +62,23 @@ python .\generate_image.py
 Pop-Location
 ```
 
-Le script crée le dossier `Output` dans le répertoire courant. Avec les commandes ci-dessus, il écrit `Images Generation/Output/Bear.png` et remplace ce fichier s’il existe déjà.
+Le script crée le dossier `Output` dans le répertoire courant si nécessaire. Avec ces commandes, il écrit [Images Generation/Output/Bear.png](Images%20Generation/Output/Bear.png) et **remplace l’image existante**.
 
 ## Utiliser les outils de l’API Responses
 
 Les trois commandes du tableau se lancent depuis la racine et affichent la réponse dans le terminal.
 
-| Outil | Commande PowerShell | Exemple |
+| Outil | Commande PowerShell | Comportement |
 | --- | --- | --- |
-| Recherche web | `python .\use-generative-ai-tools\chat_with_web_search.py` | Demande les actualités tech de la semaine. |
-| Interpréteur de code | `python .\use-generative-ai-tools\chat_with_code_interpreter.py` | Demande à l’assistant de calculer la racine carrée de 16 avec Python. |
-| Appel de fonction | `python .\use-generative-ai-tools\chat_with_fonction_tool.py` | Demandez « Quelle heure est-il ? » pour appeler la fonction locale `get_time`. Saisissez `quit` pour quitter. |
+| Recherche web | `python .\use-generative-ai-tools\chat_with_web_search.py` | Demande un résumé des actualités technologiques de la semaine. |
+| Interpréteur de code | `python .\use-generative-ai-tools\chat_with_code_interpreter.py` | Force l’utilisation de Python pour calculer la racine carrée de 16. Affiche le code exécuté, puis le résultat (`4`). |
+| Appel de fonction | `python .\use-generative-ai-tools\chat_with_fonction_tool.py` | Ouvre une conversation qui conserve l’historique jusqu’à la saisie de `quit`. |
+
+Dans la conversation, demandez « Quelle heure est-il ? » pour tester `get_time`. Cette fonction renvoie la date et l’heure locales de la machine qui exécute le script.
 
 ### Interroger le PDF de Camtech
 
-Lancez ce quatrième exemple depuis le dossier qui contient `policies/`. Le script demande à l’assistant à quelle fréquence Camtech sauvegarde ses archives et combien de temps elle les conserve.
+Le script utilise `file_search` pour demander à quelle fréquence Camtech sauvegarde ses archives et combien de temps elle les conserve. Lancez ce bloc depuis la racine du projet pour que le script trouve le dossier `policies/`.
 
 ```powershell
 Push-Location '.\use-generative-ai-tools\chat_with_file_search'
@@ -77,4 +86,6 @@ python .\chat_with_file_search.py
 Pop-Location
 ```
 
-À chaque exécution, le script crée un nouvel index vectoriel nommé `policy-docs` sur Azure et y téléverse [le PDF de politique de sauvegarde](use-generative-ai-tools/chat_with_file_search/policies/politique_sauvegarde_camtech.pdf). L’index et le fichier restent sur la ressource Azure après l’exécution.
+Le script réutilise le premier index vectoriel nommé `policy-docs` trouvé sur Azure ou le crée s’il n’existe pas. Il y téléverse [la politique de sauvegarde de Camtech](use-generative-ai-tools/chat_with_file_search/policies/politique_sauvegarde_camtech.pdf) uniquement si l’index ne contient aucun fichier nommé `politique_sauvegarde_camtech.pdf`. L’index et le fichier restent sur Azure après l’exécution.
+
+**Si vous modifiez le PDF local**, le script continue d’interroger la copie déjà indexée sous ce nom. Il ne compare pas le contenu des fichiers.

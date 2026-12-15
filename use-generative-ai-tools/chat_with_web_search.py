@@ -5,7 +5,7 @@ import os
 
 load_dotenv()
 
-resource_endpoint = os.getenv("RESOURCE_ENDPOINT_2652")
+resource_endpoint = os.getenv("RESOURCE_ENDPOINT")
 deployment_name = "gpt-4.1-mini"
 token_provider = get_bearer_token_provider(DefaultAzureCredential(), "https://ai.azure.com/.default")
 
@@ -18,7 +18,7 @@ client = OpenAI(
 response = client.responses.create(
     model=deployment_name,
     instructions="You are an AI assistant that provides information.",
-    input="As-tu accès à internet? Si oui, donne-moi les dernieres actus tech de la semaine.",
+    input="As-tu accès à internet? Si oui, donne-moi un résumé des dernières actus tech de la semaine.",
     tools=[{"type": "web_search"}]
 )
 
